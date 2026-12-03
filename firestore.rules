@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidAdmission(data) {
+      let requiredKeys = [
+        'studentName', 'guardianName', 'phone', 'city',
+        'courseId', 'courseName', 'classType', 'isPro',
+        'admissionFee', 'monthlyFee', 'proPlanFee', 'totalPayable',
+        'status', 'createdAt'
+      ];
+      let allowedKeys = [
+        'studentName', 'guardianName', 'phone', 'city',
+        'courseId', 'courseName', 'classType', 'message', 'isPro',
+        'admissionFee', 'monthlyFee', 'proPlanFee', 'totalPayable',
+        'status', 'createdAt'
+      ];
+
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100
+        && data.guardianName is string && data.guardianName.size() >= 2 && data.guardianName.size() <= 100
+        && data.phone is string && data.phone.size() == 11 && data.phone.matches('^03[0-9]{9}$')
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.courseId is string && data.courseId.size() >= 2 && data.courseId.size() <= 60 && data.courseId.matches('^[a-z0-9-]+$')
+        && data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120
+        && data.classType is string && (data.classType == 'Online' || data.classType == 'On campus')
+        && (!('message' in data) || (data.message is string && data.message.size() <= 500))
+        && data.isPro is bool
+        && data.admissionFee is number && data.admissionFee == 2000
+        && data.monthlyFee is number && data.monthlyFee >= 4000 && data.monthlyFee <= 10000
+        && data.proPlanFee is number && ((data.isPro == true && data.proPlanFee == 2500) || (data.isPro == false && data.proPlanFee == 0))
+        && data.totalPayable is number && data.totalPayable == (data.admissionFee + data.monthlyFee + data.proPlanFee)
+        && data.status is string && data.status == 'pending'
+        && data.createdAt == request.time;
+    }
+
+    // Student admission submissions: public validated create only; PII reads/lists/updates/deletes strictly blocked from client SDK
+    match /admissions/{admissionId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isValidId(admissionId) && isValidAdmission(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

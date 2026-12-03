@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --academy-bg: #F6F5FB;
+    --academy-card: #FFFFFF;
+    --academy-indigo-deep: #14163A;
+    --academy-indigo-royal: #2B2F8F;
+    --academy-gold: #F5B700;
+    --academy-teal: #0FA89A;
+  }
+
+  .dark {
+    --academy-bg: #0C0D24;
+    --academy-card: #16183A;
+  }
+
+  html {
+    font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  html[dir="rtl"] {
+    font-family: "Noto Nastaliq Urdu", "Poppins", system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--academy-bg);
+    color: #14163A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark body {
+    background-color: #0C0D24;
+    color: #F3F4FA;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #F5B700;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panelFadeScale {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-panel-in {
+  animation: panelFadeScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-sheet-up,
+  .animate-panel-in {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

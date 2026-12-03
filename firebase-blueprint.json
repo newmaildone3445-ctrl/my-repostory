@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "Admission": {
+      "title": "Admission",
+      "description": "Student admission application submitted for Rising Star Computer Academy.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "description": "Full name of the prospective student.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "guardianName": {
+          "type": "string",
+          "description": "Father or guardian full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Pakistani mobile phone number in 03XXXXXXXXX format.",
+          "pattern": "^03[0-9]{9}$",
+          "minLength": 11,
+          "maxLength": 11
+        },
+        "city": {
+          "type": "string",
+          "description": "City of residence.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Identifier of the selected course.",
+          "pattern": "^[a-z0-9-]+$",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "courseName": {
+          "type": "string",
+          "description": "Display name of the selected course.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "classType": {
+          "type": "string",
+          "description": "Preferred class mode.",
+          "enum": ["Online", "On campus"]
+        },
+        "message": {
+          "type": "string",
+          "description": "Optional message or note from the applicant.",
+          "maxLength": 500
+        },
+        "isPro": {
+          "type": "boolean",
+          "description": "Whether the Rising Star Pro 20% discount plan was selected."
+        },
+        "admissionFee": {
+          "type": "number",
+          "description": "One-time admission fee in PKR."
+        },
+        "monthlyFee": {
+          "type": "number",
+          "description": "Monthly course fee in PKR after any Pro discount."
+        },
+        "proPlanFee": {
+          "type": "number",
+          "description": "Rising Star Pro monthly fee in PKR if enabled (0 otherwise)."
+        },
+        "totalPayable": {
+          "type": "number",
+          "description": "Total amount due at admission in PKR."
+        },
+        "status": {
+          "type": "string",
+          "description": "Initial application status.",
+          "enum": ["pending"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admission entry was created."
+        }
+      },
+      "required": [
+        "studentName",
+        "guardianName",
+        "phone",
+        "city",
+        "courseId",
+        "courseName",
+        "classType",
+        "isPro",
+        "admissionFee",
+        "monthlyFee",
+        "proPlanFee",
+        "totalPayable",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admissions/{admissionId}": {
+      "schema": {
+        "$ref": "#/entities/Admission"
+      },
+      "description": "Collection storing student admission submissions for Rising Star Computer Academy."
+    }
+  }
+}
